@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Simple Tip Calculator</title>
+    <!--
+      This small web app is built in ONE file (HTML).
+      HTML = structure, CSS = design, JavaScript = behavior.
+    -->
+    <style>
+      /* ===== Basic reset to remove default browser spacing ===== */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      /* ===== Full page layout ===== */
+      body {
+        min-height: 100vh; /* Take at least full screen height */
+        display: flex;
+        align-items: center; /* Center vertically */
+        justify-content: center; /* Center horizontally */
+        background: linear-gradient(135deg, #4f46e5, #06b6d4);
+        color: #111827;
+      }
+
+      /* ===== Card that holds the calculator ===== */
+      .card {
+        background-color: #ffffff;
+        padding: 2rem;
+        width: 100%;
+        max-width: 420px;
+        border-radius: 1rem;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      }
+
+      .card h1 {
+        font-size: 1.6rem;
+        margin-bottom: 0.25rem;
+        text-align: center;
+        color: #111827;
+      }
+
+      .card p.subtitle {
+        text-align: center;
+        font-size: 0.9rem;
+        color: #6b7280;
+        margin-bottom: 1.5rem;
+      }
+
+      /* ===== Form layout ===== */
+      .form-group {
+        margin-bottom: 1.1rem;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 0.35rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #374151;
+      }
+
+      .input-row {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+
+      .input-row span.prefix,
+      .input-row span.suffix {
+        padding: 0.55rem 0.7rem;
+        border-radius: 0.5rem;
+        background-color: #f3f4f6;
+        color: #6b7280;
+        font-size: 0.9rem;
+      }
+
+      input[type="number"] {
+        flex: 1;
+        padding: 0.55rem 0.7rem;
+        border-radius: 0.5rem;
+        border: 1px solid #d1d5db;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+
+      input[type="number"]:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+      }
+
+      /* ===== Button styling ===== */
+      .btn {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border-radius: 0.9rem;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        color: white;
+        margin-top: 0.4rem;
+        transition: transform 0.08s ease-out, box-shadow 0.08s ease-out,
+          filter 0.08s ease-out;
+        box-shadow: 0 12px 20px rgba(55, 65, 81, 0.4);
+      }
+
+      .btn:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+        box-shadow: 0 16px 30px rgba(55, 65, 81, 0.45);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+        box-shadow: 0 10px 18px rgba(55, 65, 81, 0.35);
+      }
+
+      /* ===== Result display ===== */
+      .results {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e5e7eb;
+        display: grid;
+        gap: 0.6rem;
+      }
+
+      .result-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.98rem;
+      }
+
+      .result-label {
+        color: #6b7280;
+      }
+
+      .result-value {
+        font-weight: 700;
+        color: #111827;
+      }
+
+      /* Small helper text and error message */
+      .helper {
+        font-size: 0.8rem;
+        color: #9ca3af;
+        margin-top: 0.25rem;
+      }
+
+      .error {
+        color: #b91c1c;
+        font-size: 0.85rem;
+        margin-top: 0.4rem;
+      }
+
+      /* ===== Make it look nice on very small screens ===== */
+      @media (max-width: 480px) {
+        .card {
+          margin: 1rem;
+          padding: 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Main card that holds the whole calculator UI.
+      Everything is centered using flexbox on the <body>.
+    -->
+    <div class="card">
+      <h1>Tip Calculator</h1>
+      <p class="subtitle">Quickly calculate how much to tip.</p>
+
+      <!--
+        Bill amount input
+        type="number" only allows numeric values.
+      -->
+      <div class="form-group">
+        <label for="billAmount">Bill Amount</label>
+        <div class="input-row">
+          <span class="prefix">₹</span>
+          <input
+            id="billAmount"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Enter bill amount"
+          />
+        </div>
+        <div class="helper">Example: 750.50</div>
+      </div>
+
+      <!--
+        Tip percentage input
+        User enters the percentage they want to tip.
+      -->
+      <div class="form-group">
+        <label for="tipPercent">Tip Percentage</label>
+        <div class="input-row">
+          <input
+            id="tipPercent"
+            type="number"
+            min="0"
+            max="100"
+            step="1"
+            placeholder="Enter tip %"
+          />
+          <span class="suffix">%</span>
+        </div>
+        <div class="helper">Example: 10, 15, 18, 20</div>
+      </div>
+
+      <!-- Button that starts the calculation -->
+      <button id="calculateBtn" class="btn">Calculate Tip</button>
+
+      <!-- Area where results and errors will be shown -->
+      <p id="errorMsg" class="error" style="display: none"></p>
+
+      <div class="results">
+        <div class="result-row">
+          <span class="result-label">Tip Amount:</span>
+          <span id="tipAmount" class="result-value">₹0.00</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Total (Bill + Tip):</span>
+          <span id="totalAmount" class="result-value">₹0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // =======================
+      // JavaScript Section
+      // =======================
+
+      // Get references to HTML elements once, at the top.
+      const billInput = document.getElementById("billAmount");
+      const tipInput = document.getElementById("tipPercent");
+      const calculateBtn = document.getElementById("calculateBtn");
+      const tipAmountSpan = document.getElementById("tipAmount");
+      const totalAmountSpan = document.getElementById("totalAmount");
+      const errorMsg = document.getElementById("errorMsg");
+
+      /**
+       * Helper function to format a number as currency (₹) with 2 decimal places.
+       * Example: 50 -> "₹50.00"
+       */
+      function formatCurrency(amount) {
+        return "₹" + amount.toFixed(2);
+      }
+
+      /**
+       * Main function that runs when the user clicks "Calculate Tip".
+       */
+      function calculateTip() {
+        // Convert input values (strings) into actual numbers.
+        const bill = parseFloat(billInput.value);
+        const tipPercent = parseFloat(tipInput.value);
+
+        // Clear any previous error message.
+        errorMsg.style.display = "none";
+        errorMsg.textContent = "";
+
+        // Basic validation: check if values are valid numbers and non‑negative.
+        if (isNaN(bill) || bill <= 0) {
+          errorMsg.textContent = "Please enter a valid bill amount greater than 0.";
+          errorMsg.style.display = "block";
+          return; // Stop the function here.
+        }
+
+        if (isNaN(tipPercent) || tipPercent < 0) {
+          errorMsg.textContent =
+            "Please enter a valid tip percentage (0 or higher).";
+          errorMsg.style.display = "block";
+          return;
+        }
+
+        // Calculate tip and total.
+        const tipAmount = (bill * tipPercent) / 100;
+        const totalAmount = bill + tipAmount;
+
+        // Update the result area in the card.
+        tipAmountSpan.textContent = formatCurrency(tipAmount);
+        totalAmountSpan.textContent = formatCurrency(totalAmount);
+      }
+
+      // When the user clicks the button, run calculateTip().
+      calculateBtn.addEventListener("click", calculateTip);
+
+      // Also allow pressing "Enter" in either input to trigger the calculation.
+      [billInput, tipInput].forEach((input) => {
+        input.addEventListener("keyup", function (event) {
+          if (event.key === "Enter") {
+            calculateTip();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
+
